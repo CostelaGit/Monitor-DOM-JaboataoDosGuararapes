@@ -1,0 +1,44 @@
+name: Sincronizar DOM
+
+on:
+  schedule:
+    - cron: "0 11,15,19,23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dom-jaboatao-monitor
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Verificar segredo do banco
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Cadastre DATABASE_URL em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dom-jaboatao-monitor/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar Prisma Client
+        run: npx prisma generate
+
+      - name: Sincronizar edições
+        run: npm run sync -- --max-pages=1 --limit=12

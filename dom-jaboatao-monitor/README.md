@@ -54,7 +54,8 @@ Para remover o agendamento:
 powershell -ExecutionPolicy Bypass -File .\scripts\unregister-windows-task.ps1
 ```
 
-### Em produção (Vercel Cron ou Docker + PostgreSQL)
-- **Vercel Cron:** o arquivo `vercel.json` já agenda chamadas automáticas para `/api/cron/sync` às `11h, 15h, 19h e 23h UTC` (`08h, 12h, 16h e 20h` no horário de Recife/Brasília). Configure `CRON_SECRET` (ou `SYNC_SECRET`) nas variáveis de ambiente.
+### Em produção (GitHub Actions, Vercel e PostgreSQL)
+- **Sincronização automática:** o workflow `.github/workflows/sync-dom.yml` executa a coleta às `11h, 15h, 19h e 23h UTC` (`08h, 12h, 16h e 20h` no horário de Recife). Cadastre `DATABASE_URL` como segredo em **Settings → Secrets and variables → Actions** no GitHub. Também é possível iniciar a coleta manualmente pela aba **Actions**.
+- **Vercel Hobby:** o GitHub Actions executa a sincronização para contornar o limite de um cron diário do plano Hobby. Configure `DATABASE_URL` também nas variáveis de ambiente do Vercel para a aplicação acessar o PostgreSQL.
 - **Docker:** execute `docker build -t dom-jaboatao . && docker run -p 3000:3000 dom-jaboatao`.
 - **PostgreSQL em produção:** em `prisma/schema.prisma`, altere `provider = "sqlite"` para `provider = "postgresql"`, defina `DATABASE_URL` para seu banco (Neon/Supabase/RDS) e rode `npx prisma db push`.

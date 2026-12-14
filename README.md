@@ -99,8 +99,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\register-windows-task.ps1
 powershell -ExecutionPolicy Bypass -File .\scripts\unregister-windows-task.ps1
 ```
 
-### Vercel Cron / Docker / PostgreSQL
-- **Vercel Cron:** `vercel.json` agenda chamadas para `/api/cron/sync` às `11h, 15h, 19h e 23h UTC` (`08h, 12h, 16h e 20h` no horário de Brasília). Configure `CRON_SECRET` ou `SYNC_SECRET` nas variáveis de ambiente.
+### GitHub Actions / Vercel / PostgreSQL
+- **Sincronização automática:** `.github/workflows/sync-dom.yml` executa a coleta às `11h, 15h, 19h e 23h UTC` (`08h, 12h, 16h e 20h` no horário de Recife). No GitHub, cadastre o segredo `DATABASE_URL` em **Settings → Secrets and variables → Actions**. O workflow também pode ser iniciado manualmente em **Actions → Sincronizar DOM → Run workflow**.
+- **Vercel Hobby:** a sincronização é executada pelo GitHub Actions para evitar a limitação de um cron diário do plano Hobby. Configure também `DATABASE_URL` nas variáveis de ambiente do projeto Vercel para a aplicação acessar o banco.
 - **Docker:**
   ```bash
   docker build -t dom-jaboatao .
