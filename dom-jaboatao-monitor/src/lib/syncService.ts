@@ -470,5 +470,8 @@ async function fetchAndPersistEdition(params: {
     }
 
     return createdEdition;
+  }, {
+    maxWait: 10_000,
+    timeout: 120_000,
   });
 }
